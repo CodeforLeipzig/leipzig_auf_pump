@@ -1,12 +1,10 @@
 import L from 'leaflet';
 import { Fancybox } from '@fancyapps/ui';
 
-let displayedPumpId = null;
 let updateSeq = 0;
 
 export const resetPictures = () => {
   document.querySelectorAll("#pumpsPhotoContainer a").forEach(a => a.remove());
-  displayedPumpId = null;
   // invalidate in-flight renders: a mouseout must cancel a pending mouseover
   // update, otherwise the photo would reappear after the hover already ended
   updateSeq++;
@@ -27,7 +25,9 @@ const loadImageIndex = () => {
 export const updatePictures = (state, properties) => {
   const id = (properties && properties["numberAnke"]) || state.getSelectedPump();
   if (!id) return;
-  if (id === displayedPumpId) return;
+  // note: picturePane.update() rebuilds the container before calling this, so
+  // we must always re-render here — an early return on the same id would leave
+  // the pane empty after a click on the already displayed marker
   resetPictures();
   const seq = ++updateSeq;
   loadImageIndex().then(imageIndex => {
@@ -35,7 +35,6 @@ export const updatePictures = (state, properties) => {
     const photos = imageIndex[id] || [];
     const container = document.getElementById("pumpsPhotoContainer");
     if (!container) return;
-    displayedPumpId = id;
     if (photos.length === 0) {
       container.insertAdjacentHTML('beforeend', "<a>Keine Fotos erfasst</a>");
       return;
