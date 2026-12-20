@@ -15,55 +15,51 @@ export default (state, theData) => {
   state.setLastPumpLayer(geoJsonLayer);
   clusterLayer.addLayer(geoJsonLayer);
   state.getPumpMap().addLayer(clusterLayer);
-  registerLayerMouseOver(state, icon, info, geoJsonLayer);
-  registerLayerMouseOut(state, icon, info, pictures, geoJsonLayer);
-  geoJsonLayer.on('click', registerLayerMouseClick(state, icon, info, pictures));
+  geoJsonLayer.eachLayer((layer) => {
+    layer.on('mouseover', () => {
+      const e = { target: layer, layer };
+      icon.changeIcon(state, e);
+      info.highlightFeature(state, e);
+    });
+    layer.on('mouseout', () => {
+      const e = { target: layer, layer };
+      icon.resetIcon(state, e);
+      const selectedLayer = state.getOldLayer();
+      if (selectedLayer) {
+        info.highlightFeature(state, { target: selectedLayer, layer: selectedLayer });
+      } else {
+        info.resetHighlight(state, e);
+        pictures.resetPictures();
+      }
+    });
+    layer.on('click', () => {
+      const e = { target: layer, layer };
+      state.setPumpId(null);
+      const coordinates = layer.feature.geometry.coordinates;
+      if (state.getLastCoordinates() !== coordinates) {
+        const oldLayer = state.getOldLayer();
+        if (oldLayer) {
+          oldLayer.setStyle({ fillColor: state.getPumpColor(oldLayer.feature.properties["numberAnke"]) });
+        }
+        layer.setStyle({ fillColor: '#FEFF01' });
+        state.setSelectedPump(layer.feature.properties["numberAnke"]);
+        info.highlightFeature(state, e);
+        state.setLastCoordinates(coordinates);
+        state.setOldLayer(layer);
+      } else {
+        layer.setStyle({ fillColor: state.getPumpColor(layer.feature.properties["numberAnke"]) });
+        state.setLastCoordinates(undefined);
+        state.setSelectedPump(undefined);
+        state.setOldLayer(undefined);
+        info.resetHighlight(state, e);
+        pictures.resetPictures();
+      }
+    });
+  });
   state.getInfo().update();
   state.getPictures().update();
   showPumpForId(geoJsonLayer, state, icon, info, showTreeLayer);
 };
-
-function registerLayerMouseOver(state, icon, info, geoJsonLayer) {
-  geoJsonLayer.on('mouseover', function (e) {
-    if (!state.getLastCoordinates()) {
-      state.setSelectedPump(e.layer.feature.properties["numberAnke"]);
-      icon.changeIcon(state, e);
-      info.highlightFeature(state, e);
-    }
-  });
-};
-
-function registerLayerMouseOut(state, icon, info, pictures, geoJsonLayer) {
-  geoJsonLayer.on('mouseout', function (e) {
-    if (!state.getLastCoordinates()) {
-      info.resetHighlight(state, e);
-      icon.resetIcon(state);
-      pictures.resetPictures();
-    }
-  });
-};
-
-function registerLayerMouseClick(state, icon, info, pictures) {
-  return (e) => {
-    state.setPumpId(null);
-    var coordinates = e.layer.feature.geometry.coordinates;
-    var layer = e.layer;
-    if (state.getLastCoordinates() != coordinates) {
-      if (state.getLastCoordinates()) {
-        icon.resetIcon(state);
-        icon.changeIcon(state, e);
-      }
-      info.highlightFeature(state, e);
-      state.setLastCoordinates(coordinates);
-    } else {
-      icon.resetIcon(state);
-      pictures.resetPictures();
-      state.setLastCoordinates(undefined);
-      state.setSelectedPump(undefined);
-    }
-    state.setOldLayer(layer);
-  }
-}
 
 function showPumpForId(geoJsonLayer, state, icon, info, showTreeLayer) {
   if (!state.getPumpId()) return;
@@ -71,26 +67,17 @@ function showPumpForId(geoJsonLayer, state, icon, info, showTreeLayer) {
   var keys = featureKeys.filter(key => geoJsonLayer._layers[key].feature.properties["numberAnke"] === state.getPumpId());
   var newFeature = keys.length > 0 ? geoJsonLayer._layers[keys[0]] : null;
   if (!newFeature) return;
-  var e = {
-    target: geoJsonLayer,
-    layer: newFeature
-  }
   var coordinates = newFeature.feature.geometry.coordinates;
   const position = [coordinates[1], coordinates[0]];
   state.getPumpMap().setView(position, state.getZoomLevel())
-  var layer = e.layer;
-  if (state.getLastCoordinates() != coordinates) {
-    if (state.getLastCoordinates()) {
-      icon.resetIcon(state);
-      icon.changeIcon(state, e);
-    }
-    state.setSelectedPump(e.layer.feature.properties["numberAnke"]);
-    icon.changeIcon(state, e);
-    info.highlightFeature(state, e);
+  if (state.getLastCoordinates() !== coordinates) {
+    state.setSelectedPump(newFeature.feature.properties["numberAnke"]);
+    newFeature.setStyle({ fillColor: '#FEFF01' });
+    info.highlightFeature(state, { target: newFeature, layer: newFeature });
     state.setLastCoordinates(coordinates);
+    state.setOldLayer(newFeature);
     fetch(`geojsons/trees/${state.getPumpId()}.geojson`)
       .then(response => response.json())
       .then(data => showTreeLayer(state, data));
   }
-  state.setOldLayer(layer);
 }

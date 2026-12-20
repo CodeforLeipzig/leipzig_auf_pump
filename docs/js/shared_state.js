@@ -30,7 +30,7 @@ export const state = () => {
   var pumpOperatingStates = [ " " ];
   var controlledFroms = [ " " ];
   var controlledTos = [ " " ];
-  var lastHoveredCoords;
+  var hoveredLayer;
   var info;
   var pictures;
   var matchCount = 0;
@@ -57,7 +57,7 @@ export const state = () => {
     getLastClusterLayer: () => { return lastClusterLayer },
     getLastDistrictLayer: () => { return lastDistrictLayer },
     getSelectedPump: () => { return selectedPump },
-    getLastHoveredCoords: () => { return lastHoveredCoords },
+    getHoveredLayer: () => { return hoveredLayer },
     getInfo: () => { return info },
     getPictures: () => { return pictures },
     getAddresss: ()  => { return addresss.sort() },
@@ -100,7 +100,7 @@ export const state = () => {
     setLastClusterLayer: (newLastClusterLayer) => { lastClusterLayer = newLastClusterLayer },
     setLastDistrictLayer: (newLastDistrictLayer) => { lastDistrictLayer = newLastDistrictLayer },
     setSelectedPump: (newSelectedPump) => { selectedPump = newSelectedPump },
-    setLastHoveredCoords: (newLastHoveredCoords) => { lastHoveredCoords = newLastHoveredCoords },
+    setHoveredLayer: (newHoveredLayer) => { hoveredLayer = newHoveredLayer },
     setInfo: (newInfo) => { info = newInfo },
     setPictures: (newPictures) => { pictures = newPictures },
     addAddress: (address) => { if (addresss.indexOf(address) < 0) addresss.push(address) },
