@@ -1,13 +1,16 @@
-define(["jquery", "leaflet", "show_district_border_layer", "show_pump_layer"], function ($, leaflet, showDistrictBorderLayer, showPumpLayer) {
-  return {
-    loadData: (state, district) => {
-      $.getJSON(`geojsons/districts/${district}.geojson`, data => {
-        showDistrictBorderLayer(state, data);
-        $.getJSON(`geojsons/pumps/${district}.geojson`, data => showPumpLayer(state, data))
-      });
-    },
-    loadPumpData: (state, district) => {
-      $.getJSON(`geojsons/pumps/${district}.geojson`, data => showPumpLayer(state, data));
-    }
-  }
-});
+import showDistrictBorderLayer from './show_district_border_layer.js';
+import showPumpLayer from './show_pump_layer.js';
+
+const getJSON = (url) => fetch(url).then(response => response.json());
+
+export const loadData = async (state, district) => {
+  const data = await getJSON(`geojsons/districts/${district}.geojson`);
+  showDistrictBorderLayer(state, data);
+  const pumpData = await getJSON(`geojsons/pumps/${district}.geojson`);
+  showPumpLayer(state, pumpData);
+};
+
+export const loadPumpData = async (state, district) => {
+  const data = await getJSON(`geojsons/pumps/${district}.geojson`);
+  showPumpLayer(state, data);
+};

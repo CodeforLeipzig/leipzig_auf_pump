@@ -1,6 +1,7 @@
-define(["jquery", "leaflet", "leaflet.markercluster", "progress", "map", "icon", "info", "pictures"], ($, leaflet, leafletClusterMap, updateProgressBar, map, icon, info, pictures) => {
-  return (state, data) => {
-    var geoJsonLayer = leaflet.geoJson(data, { pointToLayer: map.createTreeCircleMarker(state) });
-    state.getPumpMap().addLayer(geoJsonLayer);
-  }
-});
+import L from 'leaflet';
+import * as map from './map.js';
+
+export default (state, data) => {
+  var geoJsonLayer = L.geoJson(data, { pointToLayer: map.createTreeCircleMarker(state) });
+  state.getPumpMap().addLayer(geoJsonLayer);
+};

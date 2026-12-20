@@ -8,6 +8,10 @@ fun main(args: Array<String>) {
     writeUsers()
 }
 
+/**
+ * insert into users_map (uuid, geom, lat, lng)
+ * SELECT uuid, ST_Point( x, y, 4326), y, x FROM users_loc
+ */
 fun writeUsers() {
     val users = UserData.read()
     val userHomeAddresses = UserHomeAddress.read()

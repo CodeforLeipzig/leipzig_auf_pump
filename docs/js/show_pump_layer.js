@@ -1,20 +1,27 @@
-define(["jquery", "leaflet", "leaflet.markercluster", "progress", "map", "icon", "info", "pictures", "jquery", "show_tree_layer"], ($, leaflet, leafletClusterMap, updateProgressBar, map, icon, info, pictures, jquery, showTreeLayer) => {
-  return (state, theData) => {
-    state.setMatchCount(0);
-    var clusterLayer = leaflet.markerClusterGroup({ chunkedLoading: true, chunkProgress: updateProgressBar, maxClusterRadius: () => 25 });
-    state.setLastClusterLayer(clusterLayer);
-    var geoJsonLayer = leaflet.geoJson(theData, { pointToLayer: map.createCircleMarker(state) });
-    state.setLastPumpLayer(geoJsonLayer);
-    clusterLayer.addLayer(geoJsonLayer);
-    state.getPumpMap().addLayer(clusterLayer);
-    registerLayerMouseOver(state, icon, info, geoJsonLayer);
-    registerLayerMouseOut(state, icon, info, pictures, geoJsonLayer);
-    geoJsonLayer.on('click', registerLayerMouseClick(state, icon, info, pictures));
-    state.getInfo().update();
-    state.getPictures().update();
-    showPumpForId(geoJsonLayer, state, icon, info, jquery, showTreeLayer);
-  }
-});
+import L from 'leaflet';
+import 'leaflet.markercluster';
+import { updateProgressBar } from './progress.js';
+import * as map from './map.js';
+import * as icon from './icon.js';
+import * as info from './info.js';
+import * as pictures from './pictures.js';
+import showTreeLayer from './show_tree_layer.js';
+
+export default (state, theData) => {
+  state.setMatchCount(0);
+  var clusterLayer = L.markerClusterGroup({ chunkedLoading: true, chunkProgress: updateProgressBar, maxClusterRadius: () => 25 });
+  state.setLastClusterLayer(clusterLayer);
+  var geoJsonLayer = L.geoJson(theData, { pointToLayer: map.createCircleMarker(state) });
+  state.setLastPumpLayer(geoJsonLayer);
+  clusterLayer.addLayer(geoJsonLayer);
+  state.getPumpMap().addLayer(clusterLayer);
+  registerLayerMouseOver(state, icon, info, geoJsonLayer);
+  registerLayerMouseOut(state, icon, info, pictures, geoJsonLayer);
+  geoJsonLayer.on('click', registerLayerMouseClick(state, icon, info, pictures));
+  state.getInfo().update();
+  state.getPictures().update();
+  showPumpForId(geoJsonLayer, state, icon, info, showTreeLayer);
+};
 
 function registerLayerMouseOver(state, icon, info, geoJsonLayer) {
   geoJsonLayer.on('mouseover', function (e) {
@@ -58,7 +65,7 @@ function registerLayerMouseClick(state, icon, info, pictures) {
   }
 }
 
-function showPumpForId(geoJsonLayer, state, icon, info, jquery, showTreeLayer) {
+function showPumpForId(geoJsonLayer, state, icon, info, showTreeLayer) {
   if (!state.getPumpId()) return;
   var featureKeys = Object.keys(geoJsonLayer._layers);
   var keys = featureKeys.filter(key => geoJsonLayer._layers[key].feature.properties["numberAnke"] === state.getPumpId());
@@ -81,7 +88,9 @@ function showPumpForId(geoJsonLayer, state, icon, info, jquery, showTreeLayer) {
     icon.changeIcon(state, e);
     info.highlightFeature(state, e);
     state.setLastCoordinates(coordinates);
-    jquery.getJSON(`geojsons/trees/${state.getPumpId()}.geojson`, data => showTreeLayer(state, data));
+    fetch(`geojsons/trees/${state.getPumpId()}.geojson`)
+      .then(response => response.json())
+      .then(data => showTreeLayer(state, data));
   }
   state.setOldLayer(layer);
 }

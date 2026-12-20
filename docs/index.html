@@ -19,11 +19,16 @@
 		<link rel="stylesheet" type="text/css" href="./css/info.css" />
 	</head>
 	<body>
-		<p>
-			<div id="PumpMap" />
-		</p>
-		<script type="text/javascript" data-main="js/main"
-			src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js">
+		<div id="PumpMap"></div>
+		<script type="importmap">
+		{
+			"imports": {
+				"leaflet": "https://esm.sh/leaflet@1.7.1",
+				"leaflet.markercluster": "https://esm.sh/leaflet.markercluster@1.4.1?deps=leaflet@1.7.1",
+				"@fancyapps/ui": "https://esm.sh/@fancyapps/ui@4.0"
+			}
+		}
 		</script>
+		<script type="module" src="js/main.js"></script>
 	</body>
 </html>
