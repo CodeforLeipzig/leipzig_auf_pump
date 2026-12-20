@@ -21,6 +21,8 @@ export const configureInfo = (state, data) => {
   var info = L.control();
   info.onAdd = function (map) {
     this._div = L.DomUtil.create('div', 'info');
+    // Scrollen in der Sidebar darf nicht als Zoom an die Karte darunter durchschlagen
+    L.DomEvent.disableScrollPropagation(this._div);
     this.update();
     return this._div;
   };

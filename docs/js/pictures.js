@@ -61,6 +61,7 @@ export const configureLegend = (state, data) => {
   });
   picturePane.onAdd = function (map) {
     this._div = L.DomUtil.create('div', 'info legend');
+    L.DomEvent.disableScrollPropagation(this._div);
     this.update();
     return this._div;
   };

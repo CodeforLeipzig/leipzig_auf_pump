@@ -5,6 +5,32 @@
   background: rgba(255, 255, 255, 0.8);
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
   border-radius: 5px;
+  max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.35) transparent;
+}
+
+.info::-webkit-scrollbar {
+  width: 8px;
+}
+
+.info::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.info::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .info {
+    max-height: 50vh;
+  }
 }
 
 .info h4 {

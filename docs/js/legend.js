@@ -6,6 +6,7 @@ export const configureLegend = () => {
   });
   legend.onAdd = function (map) {
     var div = L.DomUtil.create('div', 'info legend');
+    L.DomEvent.disableScrollPropagation(div);
     div.innerHTML = '<div style="font-weight: bold; padding-bottom: 5px">Pumpen-Zustände</div>';
     div.innerHTML += '<i style="background: black"></i>nicht mehr vorhanden<br />';
     div.innerHTML += '<i style="background: darkgrey"></i>außer Betrieb<br />';
